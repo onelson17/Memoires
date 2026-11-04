@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(osascript -e 'tell application \"Safari\" to activate' -e 'delay 0.5' -e 'tell application \"System Events\" to tell process \"Safari\" to set {position, size} of front window to {{0,0},{1400,1000}}')",
+      "Bash(screencapture -x /private/tmp/claude-501/-Users-ja-Desktop-Lost-in-the-sauce-Memoires/3c31fca1-c61d-439a-b593-e921ab71217e/scratchpad/before.png)",
+      "Bash(ls /Applications | grep -i chrome; ls \"/Applications/Google Chrome.app/Contents/MacOS/\" 2>/dev/null)",
+      "Read(//Applications/**)",
+      "Read(//Applications/Google Chrome.app/Contents/MacOS/**)",
+      "Bash(git checkout *)"
+    ]
+  }
+}

@@ -25,7 +25,8 @@
 }
 .toast {
     position: fixed;
-    bottom: 32px;
+    /* au-dessus de la barre de navigation fixe (64px) */
+    bottom: calc(64px + env(safe-area-inset-bottom, 0px) + 16px);
     left: 50%;
     transform: translateX(-50%);
     background-color: #1C1C1E;
@@ -57,7 +58,7 @@
 }
 .task-container {
     display: flex;
-    align-items: flex-start;
+    align-items: stretch;   /* textarea et formulaire prennent la même hauteur */
     justify-content: center;
     gap: 50px;
     margin-top: 37px;
@@ -154,8 +155,10 @@
 
 #text-zone {
     resize: none;
+    flex: 1;
     width: 100%;
-    min-height: 400px;
+    min-height: 0;          /* la hauteur suit celle du formulaire */
+    box-sizing: border-box;
     overflow-y: auto;
     border: 1px solid rgba(34, 29, 28, 0.2);
     border-radius: 6px;
@@ -174,15 +177,58 @@
 }
 .textzone-container {
     flex: 1.5;
+    display: flex;
+    flex-direction: column;
 }
 .form-container {
     flex: 1;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: 20px;
-    padding: 0 40px;
+    gap: 28px;
+    padding: 32px 36px;
     min-height: 435px;
+    box-sizing: border-box;
+    background-color: #221D1C;
+    color: #F5F5F5;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px -8px rgba(34, 29, 28, 0.45);
+}
+.form-container h2 {
+    color: #ffffff;
+    letter-spacing: 0.04em;
+}
+.form-container label {
+    color: rgba(245, 245, 245, 0.85);
+}
+
+/* Champs sur fond sombre */
+.form-container .inputs select,
+.form-container .inputs input,
+.form-container #resume-title {
+    background-color: #F5F5F5;
+    border-color: transparent;
+    color: #1C1C1E;
+}
+.form-container .inputs input:disabled,
+.form-container #resume-title:disabled {
+    background-color: rgba(245, 245, 245, 0.12);
+    color: rgba(245, 245, 245, 0.6);
+}
+.form-container .inputs select:focus,
+.form-container .inputs input:focus,
+.form-container #resume-title:focus {
+    border-color: #65A48F;
+    box-shadow: 0 0 0 3px rgba(101, 164, 143, 0.35);
+}
+.form-container ::placeholder {
+    color: rgba(28, 28, 30, 0.45);
+}
+
+/* Bouton désactivé lisible sur fond sombre */
+.form-container #btn-submit:disabled {
+    background: rgba(245, 245, 245, 0.1);
+    color: rgba(245, 245, 245, 0.35);
 }
 .form-content {
     display: flex;
@@ -269,14 +315,13 @@
         0 0 0 3px rgba(34, 29, 28, 0.1);
     transition: border-color 0.3s ease, box-shadow 0.3s ease;
 }
-.textzone-container div {
+/* Ligne "Titre du résumé" : même grille que .labels / .inputs (2 colonnes, gap 16px) */
+.resume-title-row {
     display: flex;
-    justify-content: space-between;
     align-items: center;
     gap: 16px;
-    margin-top: 16px;
 }
-.textzone-container label {
+.resume-title-row label {
     height: 44px;
     flex: 1;
     font-size: 20px;

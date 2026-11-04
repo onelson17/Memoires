@@ -1,90 +1,130 @@
+/* ==========================================================================
+   Barre de navigation — tab bar fixée en bas de l'écran
+   ========================================================================== */
 
+.navigation {
+    --nav-height: 64px;
+    --nav-bg: rgba(34, 29, 28, 0.92);           /* #221D1C translucide */
+    --nav-border: rgba(255, 255, 255, 0.08);
+    --nav-text: rgba(255, 255, 255, 0.55);
+    --nav-text-hover: rgba(255, 255, 255, 0.9);
+    --nav-hover-bg: rgba(255, 255, 255, 0.06);
+    --nav-accent: #65A48F;
+    --nav-accent-text: #1C1C1E;
+    --nav-radius: 999px;
+    --nav-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    box-sizing: border-box;
+    min-height: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px));
+    padding: 0 12px env(safe-area-inset-bottom, 0px);
+    background-color: var(--nav-bg);
+    -webkit-backdrop-filter: saturate(160%) blur(14px);
+    backdrop-filter: saturate(160%) blur(14px);
+    border-top: 1px solid var(--nav-border);
+    box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.18);
+    z-index: 100;
+}
+
+/* Évite que le contenu soit masqué par la barre fixe */
+main {
+    padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px) + 24px);
+}
 
 .navigation ul {
     display: flex;
-    list-style: none;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: var(--nav-height);
+    max-width: 560px;          /* les onglets restent groupés sur grand écran */
+    margin: 0 auto;
     padding: 0;
-    margin: 0;
-    align-items: flex-end;
+    list-style: none;
 }
 
 .navigation ul li {
-    position: relative;
-    padding: 15px 35px;
-    min-width: 120px;
-    text-align: center;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 44px;
+    border-radius: var(--nav-radius);
+    color: var(--nav-text);
     cursor: pointer;
-    color: rgba(255, 255, 255, 0.75);
-    border-radius: 17px 17px 0 0;
-    margin: 0 1px;
-    transition: background-color 0.15s ease, color 0.15s ease;
     user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+        background-color 0.25s var(--nav-ease),
+        color 0.2s ease,
+        transform 0.15s ease;
 }
 
 .navigation ul li:not(.active):hover {
-    background-color: rgba(255, 255, 255, 0.12);
-    color: rgba(255, 255, 255, 0.95);
+    background-color: var(--nav-hover-bg);
+    color: var(--nav-text-hover);
+}
+
+/* Retour tactile au clic */
+.navigation ul li:active {
+    transform: scale(0.96);
 }
 
 .navigation ul li.active {
-    background-color: #F5F5F5;
-    color: #202124;
-}
-
-/* Anti-coin gauche */
-.navigation ul li.active::before {
-    content: "";
-    position: absolute;
-    bottom: 0;
-    left: -10px;
-    width: 10px;
-    height: 10px;
-    background: radial-gradient(circle at top left, transparent 10px, #ffffff 11px);
-}
-
-/* Anti-coin droit */
-.navigation ul li.active::after {
-    content: "";
-    position: absolute;
-    bottom: 0;
-    right: -10px;
-    width: 10px;
-    height: 10px;
-    background: radial-gradient(circle at top right, transparent 10px, #ffffff 11px);
+    background-color: var(--nav-accent);
+    color: var(--nav-accent-text);
+    box-shadow:
+        0 4px 14px rgba(101, 164, 143, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.25);
 }
 
 .navigation ul li a {
-    font-size: 22px;
-    font-weight: 500;
-    color: inherit;
+    display: block;
+    width: 100%;
+    padding: 0 8px;
     font-family: var(--font-navigation);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    line-height: 44px;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: inherit;
     text-decoration: none;
     pointer-events: none;
-    white-space: nowrap;
 }
 
-@media (max-width: 900px) {
-    .navigation ul li {
-        padding: 12px 20px;
-        min-width: 90px;
-    }
-    .navigation ul li a {
-        font-size: 18px;
-    }
+.navigation ul li.active a {
+    font-weight: 800;
 }
 
 @media (max-width: 600px) {
+    .navigation {
+        padding-left: 8px;
+        padding-right: 8px;
+    }
+
     .navigation ul {
-        width: 100%;
-        justify-content: center;
+        gap: 4px;
     }
-    .navigation ul li {
-        padding: 10px 25px;
-        min-width: 0;
-        flex: 1;
-        max-width: 140px;
-    }
+
     .navigation ul li a {
-        font-size: 15px;
+        font-size: 12px;
+        padding: 0 4px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .navigation ul li {
+        transition: none;
+    }
+
+    .navigation ul li:active {
+        transform: none;
     }
 }
