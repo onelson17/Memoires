@@ -1,99 +1,159 @@
 /* ==========================================================================
-   Barre de navigation — tab bar fixée en bas de l'écran
+   Sidebar de navigation — fixée à droite (desktop), tab bar en bas (mobile)
+   L'indicateur actif est animé par js/sidebar.js (Motion).
    ========================================================================== */
 
-.navigation {
+:root {
+    --sidebar-w-collapsed: 76px;
+    --sidebar-w-open: 232px;
     --nav-height: 64px;
-    --nav-bg: rgba(34, 29, 28, 0.92);           /* #221D1C translucide */
-    --nav-border: rgba(255, 255, 255, 0.08);
-    --nav-text: rgba(255, 255, 255, 0.55);
-    --nav-text-hover: rgba(255, 255, 255, 0.9);
-    --nav-hover-bg: rgba(255, 255, 255, 0.06);
-    --nav-accent: #65A48F;
-    --nav-accent-text: #1C1C1E;
-    --nav-radius: 999px;
-    --nav-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* La sidebar est fixée à droite : le contenu laisse la place au rail fermé,
+   la sidebar ouverte passe par-dessus sans le déplacer */
+.app {
+    margin-right: var(--sidebar-w-collapsed);
+}
+
+.app-content {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.app-content main {
+    flex: 1;
+    padding-bottom: 24px;
+}
+
+.sidebar {
+    --nav-bg: var(--c-fond);
+    --nav-navy: var(--c-vert);
+    --nav-text: rgba(var(--c-texte-rgb), 0.65);
+    --nav-text-hover: var(--c-texte);
+    --nav-hover-bg: rgba(var(--c-vert-rgb), 0.06);
+    --nav-accent: var(--c-accent);
+    --nav-active-text: var(--c-sur-vert);
 
     position: fixed;
+    top: 0;
+    right: 0;
     bottom: 0;
-    left: 0;
-    width: 100%;
+    width: var(--sidebar-w-open);
     box-sizing: border-box;
-    min-height: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px));
-    padding: 0 12px env(safe-area-inset-bottom, 0px);
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    padding: 0;
     background-color: var(--nav-bg);
-    -webkit-backdrop-filter: saturate(160%) blur(14px);
-    backdrop-filter: saturate(160%) blur(14px);
-    border-top: 1px solid var(--nav-border);
-    box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.18);
+    box-shadow: -10px 0 44px rgba(var(--c-vert-rgb), 0.09);
+    overflow: hidden;
+    cursor: default;
+    transform: translateX(0);
+    will-change: transform;
+    /* ouverture : longue poussée de droite à gauche qui ralentit en douceur */
+    transition:
+        transform 1.5s cubic-bezier(0.4, 0.1, 0.1, 1),
+        box-shadow 1.5s ease;
     z-index: 100;
 }
 
-/* Évite que le contenu soit masqué par la barre fixe */
-main {
-    padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px) + 24px);
+/* Fermée : le panneau est poussé vers la droite, seuls 76px restent visibles */
+.sidebar.is-collapsed {
+    transform: translateX(calc(100% - var(--sidebar-w-collapsed)));
+    box-shadow: -4px 0 32px rgba(var(--c-vert-rgb), 0.035);
+    cursor: pointer;
+    transition:
+        transform 0.65s cubic-bezier(0.65, 0, 0.35, 1),
+        box-shadow 0.65s ease;
+}
+
+/* --- Liste ---------------------------------------------------------------- */
+
+.navigation {
+    position: relative;
+    margin: 24px 14px 0;
 }
 
 .navigation ul {
+    position: relative;
+    z-index: 1;
     display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    height: var(--nav-height);
-    max-width: 560px;          /* les onglets restent groupés sur grand écran */
-    margin: 0 auto;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0;
     padding: 0;
     list-style: none;
 }
 
-.navigation ul li {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+.nav-indicator {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
     height: 44px;
-    border-radius: var(--nav-radius);
+    border-radius: 14px;
+    background-color: var(--nav-navy);
+    box-shadow: 0 6px 16px rgba(var(--c-vert-rgb), 0.12);
+    opacity: 0;               /* révélé par le JS une fois positionné */
+    pointer-events: none;
+    transition: width 1.5s cubic-bezier(0.4, 0.1, 0.1, 1);
+    will-change: transform;
+}
+
+/* Pastille de survol : suit le curseur d'un onglet à l'autre */
+.nav-hover {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 44px;
+    border-radius: 14px;
+    background-color: var(--nav-hover-bg);
+    opacity: 0;
+    pointer-events: none;
+    transition: width 1.5s cubic-bezier(0.4, 0.1, 0.1, 1);
+    will-change: transform;
+}
+
+.navigation ul li {
+    height: 44px;
+    border-radius: 14px;
     color: var(--nav-text);
     cursor: pointer;
     user-select: none;
     -webkit-tap-highlight-color: transparent;
-    transition:
-        background-color 0.25s var(--nav-ease),
-        color 0.2s ease,
-        transform 0.15s ease;
+    transition: color 0.25s ease;
 }
 
 .navigation ul li:not(.active):hover {
-    background-color: var(--nav-hover-bg);
     color: var(--nav-text-hover);
 }
 
-/* Retour tactile au clic */
-.navigation ul li:active {
-    transform: scale(0.96);
+.navigation ul li.active {
+    color: var(--nav-active-text);
 }
 
-.navigation ul li.active {
-    background-color: var(--nav-accent);
-    color: var(--nav-accent-text);
-    box-shadow:
-        0 4px 14px rgba(101, 164, 143, 0.35),
-        inset 0 1px 0 rgba(255, 255, 255, 0.25);
+.navigation ul li .nav-icon {
+    transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.navigation ul li:hover .nav-icon {
+    transform: scale(1.12) rotate(-4deg);
 }
 
 .navigation ul li a {
-    display: block;
-    width: 100%;
-    padding: 0 8px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    height: 100%;
+    padding: 0 12px;
+    box-sizing: border-box;
     font-family: var(--font-navigation);
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 600;
     letter-spacing: 0.02em;
-    line-height: 44px;
-    text-align: center;
     white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
     color: inherit;
     text-decoration: none;
     pointer-events: none;
@@ -103,28 +163,115 @@ main {
     font-weight: 800;
 }
 
-@media (max-width: 600px) {
+.nav-icon {
+    flex-shrink: 0;
+}
+
+.nav-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: opacity 0.9s ease 0.3s, transform 1.4s cubic-bezier(0.4, 0.1, 0.1, 1);
+}
+
+/* La pastille se raccourcit pour rester une pilule complète dans le rail */
+.sidebar.is-collapsed .nav-indicator,
+.sidebar.is-collapsed .nav-hover {
+    width: calc(var(--sidebar-w-collapsed) - 28px);
+    transition-duration: 0.65s;
+    transition-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* --- Réduit (desktop) ------------------------------------------------------ */
+
+.sidebar.is-collapsed .nav-label {
+    opacity: 0;
+    transform: translateX(8px);
+    transition-duration: 0.3s, 0.65s;
+}
+
+/* --- Mobile : tab bar en bas ------------------------------------------------ */
+
+@media (max-width: 700px) {
+    .app {
+        margin-right: 0;
+    }
+
+    /* Évite que la tab bar fixe masque le bas du contenu */
+    .app-content main {
+        padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px) + 24px);
+    }
+
+    .sidebar,
+    .sidebar.is-collapsed {
+        transform: none;
+        transition: none;
+        cursor: default;
+    }
+
+    .sidebar {
+        left: 0;
+        top: auto;
+        bottom: 0;
+        width: 100%;
+        height: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px));
+        flex-direction: row;
+        padding: 0 8px env(safe-area-inset-bottom, 0px);
+        border-left: 0;
+        box-shadow: 0 -4px 24px rgba(var(--c-vert-rgb), 0.035);
+    }
+
     .navigation {
-        padding-left: 8px;
-        padding-right: 8px;
+        flex: 1;
+        align-self: center;
+        margin: 0;
     }
 
     .navigation ul {
+        flex-direction: row;
         gap: 4px;
     }
 
+    .navigation ul li {
+        flex: 1;
+        height: 48px;
+    }
+
+    .nav-indicator,
+    .nav-hover {
+        height: 48px;
+    }
+
     .navigation ul li a {
-        font-size: 12px;
+        flex-direction: column;
+        justify-content: center;
+        gap: 2px;
         padding: 0 4px;
+        font-size: 11px;
+    }
+
+    .nav-icon {
+        width: 22px;
+        height: 22px;
+    }
+
+    .sidebar.is-collapsed .nav-label {
+        opacity: 1;
+        transform: none;
+    }
+
+    .sidebar.is-collapsed .nav-indicator,
+    .sidebar.is-collapsed .nav-hover {
+        width: auto;
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .navigation ul li {
+    .sidebar,
+    .navigation ul li,
+    .navigation ul li .nav-icon,
+    .nav-indicator,
+    .nav-hover,
+    .nav-label {
         transition: none;
-    }
-
-    .navigation ul li:active {
-        transform: none;
     }
 }

@@ -1,0 +1,20 @@
+/* Scrollbar masquée : le défilement reste possible (molette, trackpad, tactile) */
+html {
+    scrollbar-width: none;          /* Firefox */
+    -ms-overflow-style: none;       /* anciens Edge/IE */
+}
+
+html::-webkit-scrollbar {
+    display: none;                  /* Chrome, Safari */
+}
+
+body {
+    margin: 0;
+    background-color: var(--c-fond);
+}
+
+@media (max-width: 700px) {
+    .app-content {
+        padding: 0 8px;
+    }
+}

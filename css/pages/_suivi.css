@@ -1,0 +1,32 @@
+/* ==========================================================================
+   Paramètres — suivi des objectifs quotidiens et mensuels. Logique : js/suivi.js
+   Reprend les jetons --g-* des cartes de Paramètres.
+   ========================================================================== */
+
+.sv-grille { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.sv-grille .pm-card { padding-bottom: 16px; }
+.sv-corps { padding: 0 24px; }
+.sv-corps ul { margin: 0; padding: 0; list-style: none; }
+.sv-chiffres { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.sv-chiffres li { font-size: 12px; color: var(--g-text-2); }
+.sv-chiffres strong { display: block; font-size: 28px; font-weight: 400; color: var(--g-text); }
+.sv-legende { margin: 16px 0 8px; font-size: 12px; color: var(--g-text-2); }
+.sv-corps .sv-barres { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+.sv-barres li { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; }
+.sv-colonne { display: flex; align-items: flex-end; width: 100%; height: 72px; background: var(--g-blue-tonal); }
+.sv-colonne span { width: 100%; background: #4CAF7D; }
+.sv-jour { color: var(--g-text-2); }
+
+.sv-mois { border-top: 1px solid var(--g-divider); }
+.sv-mois summary { display: flex; align-items: center; gap: 12px; padding: 10px 0; cursor: pointer; font-size: 14px; }
+.sv-nom { min-width: 120px; text-transform: capitalize; }
+.sv-barre { flex: 1; height: 6px; background: var(--g-blue-tonal); }
+.sv-barre span { display: block; height: 100%; background: #4CAF7D; }
+.sv-corps .sv-mois ul { padding-bottom: 10px; font-size: 13px; }
+.sv-mois li { padding: 3px 0; }
+.sv-mois li.is-fait { color: var(--g-text-2); }
+.sv-vide { font-size: 14px; color: var(--g-text-2); }
+
+@media (max-width: 900px) {
+    .sv-grille { grid-template-columns: 1fr; }
+}

@@ -1,6 +1,63 @@
+/* Charte 60 / 30 / 10 — thème par défaut (sombre) :
+   60 % fond #11171C · 30 % blanc · 10 % bleu de la colonne Sport #01295F
+   Le thème « clair » (html[data-theme="light"]) reprend l'ancienne charte bleu/rouge. */
 :root {
+    color-scheme: dark;
+    --c-fond: #11171C;
+    --c-fond-rgb: 17, 23, 28;
+    --c-surface: #1B242B;         /* cartes, champs, panneaux */
+    --c-papier: #ffffff;          /* tickets et fenêtres du kanban : toujours blancs */
+    --c-texte: #E8EEF2;
+    --c-texte-rgb: 232, 238, 242;
+    --c-vert: #FFFFFF;            /* 30 % : sidebar, boutons, panneaux */
+    --c-vert-rgb: 255, 255, 255;
+    --c-vert-clair: #DCE3E8;
+    --c-sur-vert: #11171C;        /* texte posé sur le 30 % */
+    --c-accent: #01295F;          /* 10 % : actions, badges, points d'attention */
+    --c-accent-rgb: 1, 41, 95;
+    /* cartes de Paramètres : bleu Sport sur le panneau blanc, textes et accents blancs */
+    --c-pcarte-fond: #01295F;
+    --c-pcarte-texte: #ffffff;
+    --c-pcarte-accent: #ffffff;
+    --c-pcarte-accent-hover: #DCE3E8;
+    --c-pcarte-sur-accent: #01295F;
+    --c-panneau-bg: linear-gradient(160deg, #F4F7F9 0%, #E4E9ED 100%);   /* quasi uni : le coin des colonnes s'y fond */
+    --c-panneau-coin: #EBEFF2;    /* triangle « découpé » du coin des colonnes */
+    --c-panneau-fg: #11171C;
+    --c-panneau-voile: rgba(17, 23, 28, 0.08);
+    --c-panneau-voile-fort: rgba(17, 23, 28, 0.16);
+
     --font-logo: 'Libre Baskerville', serif;
     --font-navigation: 'Mulish', sans-serif;
     --font-title: 'Libre Baskerville', serif;
     --font-body: 'Forum', serif;
 }
+
+/* Apparence de jour (html[data-theme="light"]) :
+   60 % gris clair #E4E9ED · 30 % bleu de la colonne Sport #01295F · 10 % rouge de la colonne Famille #AB3428 */
+:root[data-theme="light"] {
+    color-scheme: light;
+    --c-fond: #E4E9ED;
+    --c-fond-rgb: 228, 233, 237;
+    --c-surface: #ffffff;
+    --c-texte: #0F1B2D;
+    --c-texte-rgb: 15, 27, 45;
+    --c-vert: #01295F;
+    --c-vert-rgb: 1, 41, 95;
+    --c-vert-clair: #1A4A85;
+    --c-sur-vert: #ffffff;
+    --c-accent: #AB3428;
+    --c-accent-rgb: 171, 52, 40;
+    /* cartes de Paramètres : mêmes couleurs dans les deux apparences */
+    --c-pcarte-fond: #01295F;
+    --c-pcarte-texte: #ffffff;
+    --c-pcarte-accent: #ffffff;
+    --c-pcarte-accent-hover: #DCE3E8;
+    --c-pcarte-sur-accent: #01295F;
+    --c-panneau-bg: linear-gradient(160deg, #0B3A7C 0%, #01295F 55%, #00183A 100%);
+    --c-panneau-coin: #0A3367;
+    --c-panneau-fg: #ffffff;
+    --c-panneau-voile: rgba(255, 255, 255, 0.18);
+    --c-panneau-voile-fort: rgba(255, 255, 255, 0.3);
+}
+body { color: var(--c-texte); }

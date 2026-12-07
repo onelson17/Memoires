@@ -1,0 +1,332 @@
+/* ==========================================================================
+   Mini-dashboard des objectifs + horloge, dans .task-header
+   Visible uniquement quand le panneau de lecture est fermé (toggle sans .open).
+   Le bloc est placé APRÈS le bouton dans le HTML pour que le sélecteur ~ fonctionne.
+   Logique : js/dashboard.js
+   ========================================================================== */
+
+.kb-dashboard {
+    --dash-navy: var(--c-vert);
+    --dash-alerte: #AB3428;
+    box-sizing: border-box;
+    width: 100%;
+    margin-bottom: 14px;            /* évite le bouton rond posé sur le bord bas */
+    /* même retrait que le kanban : marge .goals (50px) + padding (32px) + padding du tableau (6px) */
+    padding: 0 calc(50px + 32px + 6px);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);   /* 3 zones : à traiter | heure | déjà traité */
+    align-items: center;
+    gap: 0;
+    color: var(--c-texte);
+    font-family: var(--font-navigation);
+
+    /* panneau ouvert : le dashboard glisse vers le haut et s'efface */
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-18px) scale(0.97);
+    filter: blur(4px);
+    pointer-events: none;
+    transition:
+        opacity 0.35s ease,
+        transform 0.45s cubic-bezier(0.4, 0, 1, 1),
+        filter 0.35s ease,
+        visibility 0s linear 0.45s;
+}
+/* panneau fermé : le dashboard remonte en fondu, une fois l'accordéon presque replié */
+.task-toggle:not(.open) ~ .kb-dashboard {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    filter: none;
+    pointer-events: auto;
+    transition:
+        opacity 0.7s ease 0.7s,
+        transform 0.9s cubic-bezier(0.22, 1.2, 0.36, 1) 0.7s,
+        filter 0.7s ease 0.7s,
+        visibility 0s linear 0.7s;
+}
+
+/* chaque zone entre avec un léger décalage (gauche, heure, droite) */
+.kb-dashboard > * {
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+}
+.task-toggle:not(.open) ~ .kb-dashboard > * {
+    opacity: 1;
+    transform: none;
+    transition: opacity 0.6s ease, transform 0.8s cubic-bezier(0.22, 1.2, 0.36, 1);
+}
+.task-toggle:not(.open) ~ .kb-dashboard > :nth-child(1) { transition-delay: 0.85s; }
+.task-toggle:not(.open) ~ .kb-dashboard > :nth-child(2) { transition-delay: 1s; }
+.task-toggle:not(.open) ~ .kb-dashboard > :nth-child(3) { transition-delay: 1.15s; }
+
+.kb-dash-cote {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+    padding: 0 22px;
+}
+.kb-dash-gauche { align-items: flex-start; padding-left: 0; }   /* collée au bord gauche */
+.kb-dash-droite { align-items: flex-end; padding-right: 0; }    /* collée au bord droit */
+.kb-dash-titre {
+    margin: 0;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    opacity: 0.55;
+}
+.kb-dash-cases {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.kb-dash-droite .kb-dash-cases { justify-content: flex-end; flex-wrap: wrap; }
+
+.kb-dash-case {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 0;
+    padding: 10px 16px;
+    border-radius: 0;
+    /* fond bleu de la colonne Sport, texte blanc, liseré et ombre nets */
+    background: #01295F;
+    color: #fff;
+    border: 1px solid rgba(var(--c-vert-rgb), 0.28);
+    box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.55);
+    text-align: center;
+}
+/* Cases cliquables (filtre du kanban) : urgents et en retard */
+button.kb-dash-case {
+    border: 1px solid rgba(var(--c-vert-rgb), 0.28);
+    font: inherit;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+button.kb-dash-case:hover { transform: translateY(-2px); border-color: rgba(var(--c-vert-rgb), 0.6); }
+button.kb-dash-case:focus-visible { outline: 2px solid var(--dash-navy); outline-offset: 3px; }
+/* Filtre actif : la case s'inverse (blanche, texte bleu), se soulève et porte un trait en bas */
+button.kb-dash-case.is-actif {
+    background: #fff;
+    border-color: #fff;
+    color: #01295F;
+    transform: translateY(-3px);
+    box-shadow:
+        inset 0 -4px 0 #01295F,                  /* trait d'ancrage en bas */
+        0 12px 24px -8px rgba(0, 0, 0, 0.45);
+}
+/* « En retard » sélectionné : même effet, décliné en rouge */
+button.kb-dash-case.is-alerte.is-actif {
+    color: #AB3428;
+    box-shadow:
+        inset 0 -4px 0 #AB3428,
+        0 12px 24px -8px rgba(0, 0, 0, 0.45);
+}
+.kb-dash-chiffre {
+    font-family: var(--font-title);
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1;
+}
+.kb-dash-libelle {
+    margin-top: 4px;
+    font-size: 11px;
+    line-height: 1.2;
+    opacity: 0.8;
+}
+/* En retard > 0 : alerte principale */
+.kb-dash-case.is-alerte {
+    background: var(--dash-alerte);
+    color: #fff;
+}
+.kb-dash-case.is-alerte .kb-dash-libelle { opacity: 0.9; }
+
+/* Horloge au centre */
+.kb-horloge {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 28px;
+    text-align: center;
+    /* séparateurs : la zone centrale divise le dashboard en 3 */
+    border-inline: 1px solid rgba(var(--c-vert-rgb), 0.14);
+}
+.kb-horloge time {
+    font-family: var(--font-title);
+    font-size: 34px;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;   /* les chiffres ne « dansent » pas à chaque seconde */
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+/* heures, minutes, secondes : chacune dans son creux, fond blanc et chiffres noirs */
+.kb-horloge .kb-unite {
+    min-width: 2ch;
+    padding: 10px 12px;
+    border-radius: 0;
+    background: var(--c-papier);
+    color: #11171C;
+    text-align: center;
+    box-shadow:
+        inset 3px 3px 7px rgba(17, 23, 28, 0.32),
+        inset -2px -2px 5px rgba(255, 255, 255, 0.9),
+        0 1px 0 rgba(255, 255, 255, 0.85);
+}
+#kb-date {
+    margin-top: 6px;
+    font-size: 12px;
+    text-transform: capitalize;
+    opacity: 0.65;
+}
+
+/* --- Timer de concentration (sous l'horloge, avec une icône d'horloge) ------------------------------------
+   data-etat : idle (réglage) | running | paused | done (alerte). Logique : js/timer.js */
+.kb-timer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: var(--c-surface);
+    box-shadow: 0 6px 18px -10px rgba(var(--c-vert-rgb), 0.35);
+}
+.kb-timer button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: 0;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+}
+.kb-horloge .kb-timer { margin-top: 12px; }
+.kb-timer-icone { flex: none; opacity: 0.7; }
+.kb-timer-reglage { display: flex; align-items: center; gap: 4px; }
+.kb-timer-pas {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: rgba(var(--c-vert-rgb), 0.07);
+    font-size: 15px;
+    line-height: 1;
+}
+.kb-timer-pas:hover { background: rgba(var(--c-vert-rgb), 0.14); }
+.kb-timer-reglage input {
+    width: 38px;
+    padding: 2px 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-weight: 700;
+    text-align: center;
+    -moz-appearance: textfield;
+}
+.kb-timer-reglage input::-webkit-outer-spin-button,
+.kb-timer-reglage input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.kb-timer-unite { font-size: 12px; opacity: 0.65; }
+.kb-timer-affichage {
+    min-width: 62px;
+    font-family: var(--font-title);
+    font-size: 18px;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+}
+.kb-timer-lancer {
+    height: 26px;
+    padding: 0 12px;
+    border-radius: 999px;
+    background: #01295F;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    color: #fff !important;
+    font-size: 12px;
+    font-weight: 700;
+}
+.kb-timer-lancer:hover { background: #0A3670; }
+.kb-timer-stop {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: rgba(var(--c-vert-rgb), 0.07);
+}
+.kb-timer-stop:hover { background: rgba(var(--c-vert-rgb), 0.14); }
+
+/* Affichage selon l'état */
+.kb-timer[data-etat="idle"] .kb-timer-affichage,
+.kb-timer[data-etat="idle"] .kb-timer-stop { display: none; }
+.kb-timer:not([data-etat="idle"]) .kb-timer-reglage { display: none; }
+.kb-timer[data-etat="done"] .kb-timer-lancer { display: none; }
+
+/* Temps écoulé : la pastille devient rouge et pulse jusqu'à la fermeture de l'alerte */
+.kb-timer[data-etat="done"] {
+    background: var(--dash-alerte);
+    color: #fff;
+    animation: kb-timer-pulse 1s ease-in-out infinite;
+}
+.kb-timer[data-etat="done"] .kb-timer-stop { background: rgba(255, 255, 255, 0.25); }
+@keyframes kb-timer-pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.06); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .kb-timer[data-etat="done"] { animation: none; }
+}
+
+/* Tout à zéro : « Rien d'urgent ✓ » remplace les cases */
+.kb-dash-rien {
+    display: none;
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: #2e7d5b;
+}
+.kb-dashboard.is-vide .kb-dash-case { display: none; }
+.kb-dashboard.is-vide .kb-dash-rien { display: block; }
+
+@media (prefers-reduced-motion: reduce) {
+    .kb-dashboard,
+    .kb-dashboard > *,
+    .task-toggle:not(.open) ~ .kb-dashboard,
+    .task-toggle:not(.open) ~ .kb-dashboard > * { transition: none; transform: none; filter: none; }
+}
+
+@media (max-width: 768px) {
+    .kb-dashboard { padding: 0 calc(12px + 6px); }   /* = padding .goals mobile + padding du tableau */
+    .kb-dash-cote { gap: 6px; padding: 0 8px; }
+    .kb-dash-cases { gap: 6px; }
+    .kb-dash-titre { font-size: 9px; letter-spacing: 0.06em; }
+    .kb-dash-case { padding: 6px 8px; border-radius: 0; }
+    .kb-dash-chiffre { font-size: 20px; }
+    .kb-dash-libelle { font-size: 9px; }
+    .kb-horloge { padding: 0 10px; }
+    .kb-horloge time { font-size: 20px; gap: 4px; }
+    .kb-horloge .kb-unite { padding: 6px 8px; }
+    #kb-date { display: none; }
+
+    /* Mobile : les deux zones sur la 1re ligne, horloge + timer dessous, sur toute la largeur */
+    .task-header { height: auto; min-height: 176px; }
+    .kb-dashboard {
+        grid-template-columns: 1fr 1fr;
+        padding-top: 14px;
+        padding-bottom: 30px;       /* laisse la place au bouton rond posé sur le bord bas */
+        row-gap: 10px;
+    }
+    .kb-horloge {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+        border-inline: 0;
+    }
+    .kb-horloge .kb-timer { margin-top: 0; padding: 4px 8px; gap: 6px; }
+    .kb-timer-pas, .kb-timer-unite { display: none; }   /* mobile : on garde la saisie directe des minutes */
+}
+

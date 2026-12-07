@@ -1,0 +1,424 @@
+/* ==========================================================================
+   Mémoires — galerie façon Instagram : 4 vignettes par rangée, clic = détail.
+   Logique : js/ecrits.js
+   Attention : pas de <section> imbriquée (le projet masque toutes les <section>).
+   ========================================================================== */
+
+.mg {
+    box-sizing: border-box;
+    width: 80%;
+    margin: 32px auto 0;
+    padding-bottom: 48px;
+    color: var(--c-texte);
+}
+
+/* --- En-tête --------------------------------------------------------------- */
+.mg-entete {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid rgba(var(--c-texte-rgb), 0.14);
+}
+.mg-entete h1 {
+    margin: 0;
+    font-family: var(--font-title);
+    font-size: 30px;
+    letter-spacing: -0.01em;
+}
+.mg-entete p {
+    margin: 0;
+    font-family: var(--font-navigation);
+    font-size: 14px;
+    opacity: 0.65;
+}
+
+/* --- Barre de recherche, filtres et tri ----------------------------------------- */
+.mg-outils {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 50px;          /* écart entre l'en-tête et la galerie */
+}
+.mg-recherche {
+    flex: 1 1 280px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 44px;
+    padding: 0 14px;
+    border: 1px solid rgba(var(--c-texte-rgb), 0.2);
+    border-radius: 8px;
+    background: var(--c-surface);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.mg-recherche:focus-within { border-color: var(--c-vert); box-shadow: 0 0 0 3px rgba(var(--c-vert-rgb), 0.25); }
+.mg-recherche svg { flex: none; opacity: 0.6; }
+.mg-recherche input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--c-texte);
+    font-family: var(--font-navigation);
+    font-size: 14px;
+}
+.mg-recherche input::placeholder { color: rgba(var(--c-texte-rgb), 0.5); }
+.mg-filtres { display: flex; gap: 6px; }
+.mg-filtre {
+    height: 44px;
+    padding: 0 16px;
+    border: 1px solid rgba(var(--c-texte-rgb), 0.2);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--c-texte);
+    font-family: var(--font-navigation);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.mg-filtre:hover { background: rgba(var(--c-texte-rgb), 0.08); }
+.mg-filtre.is-actif { background: var(--c-vert); border-color: var(--c-vert); color: var(--c-sur-vert); }
+.mg-tri {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 44px;
+    padding: 0 10px 0 14px;
+    border: 1px solid rgba(var(--c-texte-rgb), 0.2);
+    border-radius: 8px;
+    background: var(--c-surface);
+    font-family: var(--font-navigation);
+    font-size: 13px;
+}
+.mg-tri span { opacity: 0.65; white-space: nowrap; }
+.mg-tri select {
+    height: 100%;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--c-texte);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.mg-tri select option { background: var(--c-surface); color: var(--c-texte); }
+.mg-filtre:focus-visible, .mg-tri:focus-within { outline: 2px solid var(--c-vert); outline-offset: 2px; }
+
+/* --- Galerie : 4 par rangée -------------------------------------------------- */
+.card-container {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+}
+.mg-vide {
+    grid-column: 1 / -1;
+    margin: 0;
+    padding: 48px 0;
+    text-align: center;
+    font-family: var(--font-navigation);
+    font-size: 14px;
+    opacity: 0.65;
+}
+
+/* From Uiverse.io by adamgiebl - https://uiverse.io/adamgiebl/new-crab-79
+   MIT License, Copyright (c) adamgiebl (Adam Giebl)
+   Vignette : carte portrait 190 × 254 (ratio conservé, largeur fluide), bords droits, avec la seule icône de livre */
+.mg-tuile {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    aspect-ratio: 190 / 254;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: #fff;                       /* blanc dans les deux apparences */
+    color: #000;
+    cursor: pointer;
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+    box-shadow:
+        rgba(0, 0, 0, 0.4) 0px 2px 4px,
+        rgba(0, 0, 0, 0.3) 0px 7px 13px -3px,
+        rgba(0, 0, 0, 0.2) 0px -3px 0px inset;
+}
+/* survol : la carte se soulève nettement, l'ombre s'étale */
+.mg-tuile:hover {
+    transform: translateY(-8px);
+    box-shadow:
+        rgba(0, 0, 0, 0.4) 0px 4px 8px,
+        rgba(0, 0, 0, 0.3) 0px 18px 26px -4px,
+        rgba(0, 0, 0, 0.2) 0px -3px 0px inset;
+}
+.mg-tuile:focus-visible { outline: 2px solid var(--c-vert); outline-offset: 2px; }
+/* petite icône dans le coin : la carte est liée à un livre (reste visible pendant l'aperçu) */
+.mg-icone {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    z-index: 1;
+    display: grid;
+    opacity: 0.6;
+}
+/* cartes enregistrées avant la citation obligatoire : leur titre, sans guillemets */
+.mg-sans-citation {
+    display: -webkit-box;
+    -webkit-line-clamp: 5;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    max-width: 82%;
+    font-family: var(--font-title);
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.4;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+/* Citation au centre de la carte, encadrée de guillemets décoratifs */
+.mg-citation {
+    display: -webkit-box;
+    -webkit-line-clamp: 7;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    max-width: 82%;
+    font-family: var(--font-title);
+    font-style: italic;
+    font-size: 17px;
+    line-height: 1.55;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+.mg-citation::before { content: "« "; }
+.mg-citation::after { content: " »"; }
+
+/* Survol : l'aperçu du texte recouvre la citation en fondu */
+.mg-apercu {
+    position: absolute;
+    inset: 0 0 3px;                  /* laisse visible le liseré bas de la carte */
+    display: grid;
+    place-items: center;
+    padding: 38px 22px 22px;
+    background: #fff;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+.mg-apercu span {
+    display: -webkit-box;
+    -webkit-line-clamp: 8;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.5;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+.mg-tuile:hover .mg-apercu,
+.mg-tuile:focus-visible .mg-apercu { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+    .mg-apercu { transition: none; }
+}
+
+/* --- Détail : fenêtre à deux volets ------------------------------------------ */
+.mg-dialog {
+    position: fixed;
+    inset: 0;
+    box-sizing: border-box;
+    width: min(1040px, 92vw);
+    max-width: none;
+    height: min(86vh, 660px);
+    margin: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: var(--c-surface);
+    color: var(--c-texte);
+    overflow: visible;           /* laisse dépasser les flèches de navigation */
+    box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.7);
+}
+.mg-dialog::backdrop { background: rgba(6, 10, 14, 0.78); backdrop-filter: blur(3px); }
+.mg-dialog[open] { animation: mg-ouvre 0.22s ease; }
+@keyframes mg-ouvre {
+    from { opacity: 0; transform: scale(0.97); }
+    to { opacity: 1; transform: none; }
+}
+.mg-detail {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    height: 100%;
+    overflow: hidden;
+    border-radius: 0;
+}
+
+/* Volet gauche : le visuel */
+.mg-visuel {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 14px;
+    padding: 48px;
+    background: linear-gradient(150deg, var(--mg-bg), color-mix(in srgb, var(--mg-bg) 72%, #000));
+    color: var(--mg-fg);
+}
+.mg-visuel-source {
+    font-family: var(--font-navigation);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    opacity: 0.75;
+}
+.mg-visuel-titre {
+    margin: 0;
+    font-family: var(--font-title);
+    font-size: 36px;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+}
+
+/* Volet droit : en-tête, texte, pied */
+.mg-infos { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.mg-infos-tete {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    border-bottom: 1px solid rgba(var(--c-texte-rgb), 0.14);
+}
+.mg-avatar {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--mg-bg);
+    color: var(--mg-fg);
+    font-family: var(--font-navigation);
+    font-weight: 800;
+}
+.mg-infos-qui { flex: 1; min-width: 0; }
+.mg-infos-qui p { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mg-source { font-family: var(--font-navigation); font-size: 14px; font-weight: 700; }
+.mg-lieu { font-family: var(--font-navigation); font-size: 12px; opacity: 0.65; }
+.mg-fermer {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+}
+.mg-fermer:hover { background: rgba(var(--c-texte-rgb), 0.1); }
+.mg-corps { flex: 1; min-height: 0; padding: 20px; overflow-y: auto; }
+.mg-pages {
+    display: inline-block;
+    margin: 0 0 14px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(var(--c-texte-rgb), 0.1);
+    font-family: var(--font-navigation);
+    font-size: 12px;
+    font-weight: 700;
+}
+.mg-pages[hidden] { display: none; }
+.mg-detail-citation {
+    margin: 0 0 16px;
+    font-family: var(--font-title);
+    font-style: italic;
+    font-size: 18px;
+    line-height: 1.5;
+}
+.mg-detail-citation[hidden] { display: none; }
+.mg-texte {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 17px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+.mg-pied { padding: 12px 16px 14px; border-top: 1px solid rgba(var(--c-texte-rgb), 0.14); }
+.mg-actions { display: flex; gap: 8px; margin-bottom: 8px; }
+.mg-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 36px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: inherit;
+    font-family: var(--font-navigation);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+.mg-action:hover { background: rgba(var(--c-texte-rgb), 0.1); }
+.mg-action-danger:hover { background: rgba(229, 56, 59, 0.16); color: #E5383B; }
+.mg-date {
+    display: block;
+    font-family: var(--font-navigation);
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    opacity: 0.55;
+}
+
+/* Flèches précédente / suivante, posées de part et d'autre de la fenêtre */
+.mg-nav {
+    position: absolute;
+    top: 50%;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    margin-top: -20px;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.92);
+    color: #11171C;
+    cursor: pointer;
+    box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.6);
+}
+.mg-nav[hidden] { display: none; }
+.mg-nav-prec { left: -56px; }
+.mg-nav-suiv { right: -56px; }
+.mg-nav:hover { background: #fff; }
+.mg-nav:focus-visible, .mg-action:focus-visible, .mg-fermer:focus-visible { outline: 2px solid var(--c-vert); outline-offset: 2px; }
+
+@media (max-width: 1100px) {
+    .mg-nav-prec { left: 8px; }
+    .mg-nav-suiv { right: 8px; }
+}
+@media (max-width: 900px) {
+    .mg-recherche { flex-basis: 100%; }
+    .card-container { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 700px) {
+    .mg { width: auto; margin: 24px 12px 0; }
+    .card-container { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .mg-dialog { width: 100vw; height: 100vh; max-height: none; border-radius: 0; }
+    .mg-detail { grid-template-columns: 1fr; grid-template-rows: 180px minmax(0, 1fr); border-radius: 0; }
+    .mg-visuel { padding: 20px; }
+    .mg-visuel-titre { font-size: 24px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .mg-tuile, .mg-action { transition: none; }
+    .mg-tuile:hover { transform: none; }
+    .mg-dialog[open] { animation: none; }
+}

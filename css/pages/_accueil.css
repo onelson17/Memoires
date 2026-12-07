@@ -1,5 +1,5 @@
 .daily-tasks {
-    background-color: #F5F5F5;
+    background-color: var(--c-fond);
     box-shadow: 0 4px 12px -2px rgba(0, 0, 0, 0.08);
     display: flex;
     flex-direction: column;
@@ -29,8 +29,8 @@
     bottom: calc(64px + env(safe-area-inset-bottom, 0px) + 16px);
     left: 50%;
     transform: translateX(-50%);
-    background-color: #1C1C1E;
-    color: #ffffff;
+    background-color: var(--c-vert);
+    color: var(--c-sur-vert);
     padding: 16px 32px;
     border-radius: 12px;
     font-size: 16px;
@@ -43,7 +43,7 @@
     width: 100vw;
     height: 100vh;
     z-index: 999;
-    background: white;
+    background: var(--c-surface);
     padding: 32px;
 }
 
@@ -54,7 +54,7 @@
     left: 0;
     width: 100%;
     z-index: 1000;
-    background: white;
+    background: var(--c-surface);
 }
 .task-container {
     display: flex;
@@ -65,12 +65,12 @@
 }
 .task-header {
     width: 100%;
-    height: 90px;
+    height: 176px;          /* plus haut pour laisser respirer le dashboard (horloge + timer) */
     position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: #F5F5F5;
+    background: var(--c-fond);
 }
 
 .task-content {
@@ -84,73 +84,63 @@
 }
 
 
+/* --- Bouton d'ouverture du volet (animé par js/taskToggle.js) ------------- */
+.task-toggle {
+    --toggle-navy: var(--c-vert);
+    position: absolute;
+    bottom: -23px;
+    left: 50%;
+    width: 42px;
+    height: 42px;
+    margin-left: -21px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--toggle-navy);
+    color: var(--c-sur-vert);
+    cursor: pointer;
+    /* anneau de la couleur du fond : le bouton semble découpé dans la page */
+    box-shadow:
+        0 0 0 6px var(--c-fond),
+        0 8px 20px rgba(var(--c-vert-rgb), 0.22);
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 0.35s ease, box-shadow 0.35s ease;
+}
+.task-toggle:hover {
+    box-shadow:
+        0 0 0 6px var(--c-fond),
+        0 10px 26px rgba(var(--c-vert-rgb), 0.3);
+}
+.task-toggle:focus-visible {
+    outline: 2px solid var(--c-vert);
+    outline-offset: 8px;
+}
 .task-toggle svg {
     pointer-events: none;
     overflow: visible;
 }
-.task-toggle svg .checkmark {
+.task-toggle .icon-check {
     display: none;
-}
-.task-toggle {
-    --glow-shadow: 0 4px 14px rgba(19, 80, 124, 0.25);
-    --glow-ring: rgba(19, 80, 124, 0.3);
-    --glow-ring-fade: rgba(19, 80, 124, 0);
-    position: absolute;
-    bottom: -24px;
-    left: 50%;
-    transform: translateX(-50%) scale(1);
-    width: 37px;
-    height: 37px;
-    border-radius: 50%;
-    background: #13507C;
-    border: 1px solid rgba(0,0,0,0.1);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    color: #F5F5F5;
-    box-shadow: var(--glow-shadow);
-    animation: pulse-glow 2.6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
-    transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.35s ease;
-}
-.task-toggle:hover {
-    box-shadow: 0 8px 22px rgba(19, 80, 124, 0.35);
-    transform: translateX(-50%) scale(1.1);
-    animation-play-state: paused;
-}
-.task-toggle:active {
-    transform: translateX(-50%) scale(0.96);
-}
-
-@keyframes pulse-glow {
-    0%, 100% {
-        box-shadow: var(--glow-shadow), 0 0 0 0 var(--glow-ring);
-    }
-    50% {
-        box-shadow: var(--glow-shadow), 0 0 0 8px var(--glow-ring-fade);
-    }
-}
-
-.task-toggle.open {
-    transform: translateX(-50%) scale(1) rotate(180deg);
-    animation: none;
 }
 
 .task-toggle.validated {
-    background: #B4B4B4;
+    background: var(--c-accent);
     cursor: not-allowed;
-    animation: none;
-    box-shadow: none;
+    box-shadow: 0 0 0 6px var(--c-fond);
 }
-.task-toggle.validated:hover {
-    box-shadow: none;
-    transform: translateX(-50%) scale(1);
-}
-.task-toggle.validated svg .chevrons {
+.task-toggle.validated .icon-chevrons {
     display: none;
 }
-.task-toggle.validated svg .checkmark {
+.task-toggle.validated .icon-check {
     display: block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .task-toggle {
+        transition: none;
+    }
 }
 
 #text-zone {
@@ -160,7 +150,7 @@
     min-height: 0;          /* la hauteur suit celle du formulaire */
     box-sizing: border-box;
     overflow-y: auto;
-    border: 1px solid rgba(34, 29, 28, 0.2);
+    border: 1px solid rgba(var(--c-vert-rgb), 0.2);
     border-radius: 6px;
     padding: 17px;
     outline: none;
@@ -170,10 +160,10 @@
     font-family: var(--font-logo);
 }
 #text-zone:focus {
-    border-color: rgba(34, 29, 28, 0.4);
+    border-color: rgba(var(--c-vert-rgb), 0.4);
     box-shadow: 
-    inset 0 2px 8px rgba(34, 29, 28, 0.06),
-    0 0 0 3px rgba(34, 29, 28, 0.1);
+    inset 0 2px 8px rgba(var(--c-vert-rgb), 0.06),
+    0 0 0 3px rgba(var(--c-vert-rgb), 0.1);
 }
 .textzone-container {
     flex: 1.5;
@@ -189,46 +179,55 @@
     padding: 32px 36px;
     min-height: 435px;
     box-sizing: border-box;
-    background-color: #221D1C;
-    color: #F5F5F5;
-    border-radius: 12px;
-    box-shadow: 0 10px 30px -8px rgba(34, 29, 28, 0.45);
+    /* From Uiverse.io by adamgiebl - https://uiverse.io/adamgiebl/new-crab-79
+       MIT License, Copyright (c) adamgiebl (Adam Giebl)
+       Fond blanc + triple ombre de la carte, comme le bloc Objectifs */
+    background-color: #fff;
+    color: #11171C;
+    border-radius: 8px;
+    box-shadow:
+        rgba(0, 0, 0, 0.4) 0px 2px 4px,
+        rgba(0, 0, 0, 0.3) 0px 7px 13px -3px,
+        rgba(0, 0, 0, 0.2) 0px -3px 0px inset;
 }
 .form-container h2 {
-    color: #ffffff;
+    color: #11171C;
     letter-spacing: 0.04em;
 }
 .form-container label {
-    color: rgba(245, 245, 245, 0.85);
+    color: rgba(17, 23, 28, 0.85);
 }
 
-/* Champs sur fond sombre */
+/* Champs sur fond blanc */
 .form-container .inputs select,
 .form-container .inputs input,
-.form-container #resume-title {
-    background-color: #F5F5F5;
-    border-color: transparent;
-    color: #1C1C1E;
+.form-container #resume-title,
+.form-container #citation {
+    background-color: #F1F4F6;
+    border-color: rgba(17, 23, 28, 0.14);
+    color: #11171C;
 }
 .form-container .inputs input:disabled,
-.form-container #resume-title:disabled {
-    background-color: rgba(245, 245, 245, 0.12);
-    color: rgba(245, 245, 245, 0.6);
+.form-container #resume-title:disabled,
+.form-container #citation:disabled {
+    background-color: rgba(17, 23, 28, 0.05);
+    color: rgba(17, 23, 28, 0.4);
 }
 .form-container .inputs select:focus,
 .form-container .inputs input:focus,
-.form-container #resume-title:focus {
-    border-color: #65A48F;
-    box-shadow: 0 0 0 3px rgba(101, 164, 143, 0.35);
+.form-container #resume-title:focus,
+.form-container #citation:focus {
+    border-color: var(--c-accent);
+    box-shadow: 0 0 0 3px rgba(var(--c-accent-rgb), 0.35);
 }
 .form-container ::placeholder {
-    color: rgba(28, 28, 30, 0.45);
+    color: rgba(17, 23, 28, 0.45);
 }
 
-/* Bouton désactivé lisible sur fond sombre */
+/* Bouton désactivé lisible sur fond blanc */
 .form-container #btn-submit:disabled {
-    background: rgba(245, 245, 245, 0.1);
-    color: rgba(245, 245, 245, 0.35);
+    background: rgba(17, 23, 28, 0.08);
+    color: rgba(17, 23, 28, 0.4);
 }
 .form-content {
     display: flex;
@@ -259,16 +258,16 @@
 }
 #btn-submit {
     --glow-shadow: none;
-    --glow-ring: rgba(101, 164, 143, 0);
-    --glow-ring-fade: rgba(101, 164, 143, 0);
+    --glow-ring: rgba(var(--c-accent-rgb), 0);
+    --glow-ring-fade: rgba(var(--c-accent-rgb), 0);
     width: auto;
     align-self: flex-end;
     padding: 10px 24px;
     margin-top: auto;
     border: none;
     border-radius: 8px;
-    background: rgba(34, 29, 28, 0.15);
-    color: rgba(34, 29, 28, 0.4);
+    background: rgba(var(--c-vert-rgb), 0.15);
+    color: rgba(var(--c-texte-rgb), 0.5);
     font-size: 15px;
     cursor: not-allowed;
     box-shadow: var(--glow-shadow);
@@ -276,16 +275,16 @@
     transition: background-color 0.35s ease, color 0.35s ease, box-shadow 0.35s ease, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 #btn-submit:not(:disabled) {
-    --glow-shadow: 0 4px 14px rgba(101, 164, 143, 0.3);
-    --glow-ring: rgba(101, 164, 143, 0.35);
-    --glow-ring-fade: rgba(101, 164, 143, 0);
-    background: #65A48F;
-    color: #F5F5F5;
+    --glow-shadow: 0 4px 14px rgba(var(--c-accent-rgb), 0.3);
+    --glow-ring: rgba(var(--c-accent-rgb), 0.35);
+    --glow-ring-fade: rgba(var(--c-accent-rgb), 0);
+    background: var(--c-accent);
+    color: #fff;
     cursor: pointer;
     animation: pulse-glow 2.6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
 }
 #btn-submit:not(:disabled):hover {
-    box-shadow: 0 8px 22px rgba(101, 164, 143, 0.4);
+    box-shadow: 0 8px 22px rgba(var(--c-accent-rgb), 0.4);
     transform: scale(1.05);
     animation-play-state: paused;
 }
@@ -296,7 +295,7 @@
 .inputs input {
     height: 44px;
     padding: 0 14px;
-    border: 1px solid rgba(34, 29, 28, 0.2);
+    border: 1px solid rgba(var(--c-vert-rgb), 0.2);
     border-radius: 6px;
     font-size: 15px;
     box-sizing: border-box;
@@ -309,10 +308,10 @@
 .inputs select:focus,
 .inputs input:focus {
     outline: none;
-    border-color: rgba(34, 29, 28, 0.4);
+    border-color: rgba(var(--c-vert-rgb), 0.4);
     box-shadow: 
-        inset 0 2px 8px rgba(34, 29, 28, 0.06),
-        0 0 0 3px rgba(34, 29, 28, 0.1);
+        inset 0 2px 8px rgba(var(--c-vert-rgb), 0.06),
+        0 0 0 3px rgba(var(--c-vert-rgb), 0.1);
     transition: border-color 0.3s ease, box-shadow 0.3s ease;
 }
 /* Ligne "Titre du résumé" : même grille que .labels / .inputs (2 colonnes, gap 16px) */
@@ -328,20 +327,22 @@
     display: flex;
     align-items: center;
 }
-#resume-title {
+#resume-title,
+#citation {
     height: 44px;
     flex: 1;
     padding: 0 14px;
-    border: 1px solid rgba(34, 29, 28, 0.2);
+    border: 1px solid rgba(var(--c-vert-rgb), 0.2);
     border-radius: 6px;
     font-size: 15px;
     box-sizing: border-box;
 }
-#resume-title:focus {
+#resume-title:focus,
+#citation:focus {
     outline: none;
-    border-color: rgba(34, 29, 28, 0.4);
+    border-color: rgba(var(--c-vert-rgb), 0.4);
     box-shadow:
-        inset 0 2px 8px rgba(34, 29, 28, 0.06),
-        0 0 0 3px rgba(34, 29, 28, 0.1);
+        inset 0 2px 8px rgba(var(--c-vert-rgb), 0.06),
+        0 0 0 3px rgba(var(--c-vert-rgb), 0.1);
     transition: border-color 0.3s ease, box-shadow 0.3s ease;
 }

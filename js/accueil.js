@@ -29,6 +29,7 @@ export function alimenterDropdown() {
 // SÉLECTION D'UN LIVRE - PRÉ-REMPLISSAGE PAGE-X ET ACTIVATION DES CHAMPS //
 export function bookSelected() {
     const title = document.getElementById("resume-title")
+    const citation = document.getElementById("citation")
     const texteArea = document.getElementById("text-zone")
     const selectBook = document.getElementById("books-drop")
 
@@ -42,8 +43,10 @@ export function bookSelected() {
             pageX.value = selectedBook.progression
             document.getElementById("page-y").min = selectedBook.progression
             title.disabled = false
+            citation.disabled = false
             texteArea.disabled = false
         } else {
+            citation.disabled = true
             title.disabled = true
             texteArea.disabled = true
         }
@@ -57,13 +60,14 @@ export function submitTaskform() {
     const pageX = document.getElementById("page-x")
     const pageY = document.getElementById("page-y")
     const title = document.getElementById("resume-title")
+    const citation = document.getElementById("citation")
     const zoneTexte = document.getElementById("text-zone")
     const valider = document.getElementById("btn-submit")
     const localisation = document.getElementById("localisation")
 
     // VÉRIFICATION DES CONDITIONS POUR ACTIVER LE BOUTON VALIDER //
     function btnCheck() {
-        if (livre.value && pageY.value && title.value && zoneTexte.value.length >= 20) {
+        if (livre.value && pageY.value && title.value && citation.value.trim() && zoneTexte.value.length >= 20) {
             valider.disabled = false
         } else {
             valider.disabled = true
@@ -74,7 +78,7 @@ export function submitTaskform() {
         event.preventDefault()
         const livres = JSON.parse(localStorage.getItem("livres")) || []
 
-        if (!livre.value || !pageX.value || !pageY.value || !title.value || zoneTexte.value.length < 20) return
+        if (!livre.value || !pageX.value || !pageY.value || !title.value || !citation.value.trim() || zoneTexte.value.length < 20) return
 
         // MISE À JOUR DE LA PROGRESSION DU LIVRE //
         const selectedBook = livres.find((book) => book.id === Number(livre.value))
@@ -84,6 +88,7 @@ export function submitTaskform() {
         // CRÉATION ET SAUVEGARDE DE LA CARTE EN MÉMOIRES //
         const carte = {
             title: title.value,
+            citation: citation.value.trim(),
             resume: zoneTexte.value,
             selected: livre.value,
             readx: pageX.value,
@@ -100,6 +105,7 @@ export function submitTaskform() {
         afficherCartes()
         taskForm.reset()
         title.disabled = true
+        citation.disabled = true
         zoneTexte.disabled = true
         valider.disabled = true
 
@@ -155,6 +161,7 @@ export function ecritureLibre() {
     const texteLibre = document.getElementById("free-texte")
     const titleLibre = document.getElementById("writting-title")
     const localisationLibre = document.getElementById("localisation-free")
+    const citationLibre = document.getElementById("citation-free")
     const toolBar = document.querySelector(".toolbar")
 
     // ACTIVATION DU MODE PLEIN ÉCRAN AU FOCUS //
@@ -240,6 +247,10 @@ export function ecritureLibre() {
                     showToast("Veuillez ajouter un titre !")
                     return
                 }
+                if (citationLibre.value.trim() === "") {
+                    showToast("Veuillez ajouter une citation !")
+                    return
+                }
                 if (texteLibre.innerText.length < 20) {
                     showToast("Écrivez au moins 20 caractères")
                     return
@@ -248,6 +259,7 @@ export function ecritureLibre() {
                 const localisation = localisationLibre.value === "" ? "Quelque part" : localisationLibre.value
                 const freeCard = {
                     title: titleLibre.value,
+                    citation: citationLibre.value.trim(),
                     texte: texteLibre.innerText,
                     date: new Date().toLocaleDateString('fr-FR'),
                     localisation: localisation,
@@ -259,6 +271,7 @@ export function ecritureLibre() {
                 localStorage.setItem("cartes", JSON.stringify(cartes))
                 afficherCartes()
                 titleLibre.value = ""
+                citationLibre.value = ""
                 texteLibre.innerHTML = ""
                 localisationLibre.value = ""
                 texteLibre.classList.remove("fullscreen")

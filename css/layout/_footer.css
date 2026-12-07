@@ -1,0 +1,141 @@
+/* ==========================================================================
+   Footer — les 3 objectifs majeurs du mois. Logique : js/objectifsMois.js
+   Même langage que les autres blocs : panneau blanc à triple ombre, cartes bleues.
+   ========================================================================== */
+
+/* triple ombre : Uiverse.io by adamgiebl - https://uiverse.io/adamgiebl/new-crab-79
+   MIT License, Copyright (c) adamgiebl (Adam Giebl) */
+.om {
+    box-sizing: border-box;
+    width: 80%;
+    margin: 32px auto 24px;
+    padding: 24px 32px 28px;
+    border-radius: 8px;
+    background: #fff;
+    color: #11171C;
+    font-family: var(--font-navigation);
+    box-shadow:
+        rgba(0, 0, 0, 0.4) 0px 2px 4px,
+        rgba(0, 0, 0, 0.3) 0px 7px 13px -3px,
+        rgba(0, 0, 0, 0.2) 0px -3px 0px inset;
+}
+.om-tete {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid rgba(17, 23, 28, 0.14);
+}
+.om-tete h2 { margin: 0; font-family: var(--font-title); font-size: 20px; }
+.om-tete p { margin: 0; font-size: 13px; opacity: 0.65; }
+#om-mois { text-transform: capitalize; }
+/* Bouton sous le titre « Objectifs du jour » */
+.om-ouvrir {
+    align-self: flex-start;
+    height: 40px;                    /* même hauteur que « Nouvelle carte » */
+    padding: 0 16px;
+    border: 1px solid #01295F;
+    border-radius: 0;
+    background: #01295F;
+    color: #fff;
+    font-family: var(--font-navigation);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+.om-ouvrir:hover { background: #0A3670; }
+
+/* Fenêtre de définition : une ligne indépendante par objectif */
+.om-dialog {
+    box-sizing: border-box;
+    width: min(520px, calc(100vw - 32px));
+    padding: 24px;
+    border: 0;
+    border-radius: 8px;
+    background: #fff;
+    color: #11171C;
+    font-family: var(--font-navigation);
+    box-shadow:
+        rgba(0, 0, 0, 0.4) 0px 2px 4px,
+        rgba(0, 0, 0, 0.3) 0px 7px 13px -3px,
+        rgba(0, 0, 0, 0.2) 0px -3px 0px inset;
+}
+.om-dialog::backdrop { background: rgba(6, 10, 14, 0.7); }
+.om-dialog h2 { margin: 0 0 16px; font-family: var(--font-title); font-size: 20px; }
+.om-ligne { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.om-ligne label { flex-basis: 100%; font-size: 13px; font-weight: 700; }
+.om-ligne input {
+    flex: 1;
+    min-width: 0;
+    height: 42px;
+    padding: 0 12px;
+    border: 1px solid rgba(17, 23, 28, 0.2);
+    border-radius: 8px;
+    background: #F1F4F6;
+    color: #11171C;
+    font: inherit;
+    font-size: 14px;
+}
+.om-ligne button, .om-fermer {
+    height: 42px;
+    min-width: 120px;
+    border: 0;
+    border-radius: 8px;
+    background: #01295F;
+    color: #fff;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+}
+.om-fermer { display: block; margin-left: auto; background: transparent; color: #01295F; }
+
+.om-liste {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);   /* les objectifs définis se partagent la largeur */
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.om-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    border-radius: 8px;
+    background: #01295F;
+    color: #fff;
+}
+.om-item:focus-within { box-shadow: 0 0 0 3px rgba(1, 41, 95, 0.35); }
+.om-numero { font-family: var(--font-title); font-size: 22px; opacity: 0.55; }
+.om-texte {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    text-overflow: ellipsis;
+}
+.om-texte::placeholder { color: rgba(255, 255, 255, 0.55); font-weight: 400; }
+.om-case { flex: none; width: 18px; height: 18px; margin: 0; accent-color: #AB3428; cursor: pointer; }
+.om-case:disabled { opacity: 0.35; cursor: default; }
+.om[hidden], .om-item[hidden] { display: none; }
+.om-item.is-fait .om-texte { text-decoration: line-through; opacity: 0.6; }
+
+@media (max-width: 900px) {
+    .om-liste { grid-auto-flow: row; }
+}
+@media (max-width: 700px) {
+    /* au-dessus de la barre de navigation fixe */
+    .om { width: auto; margin: 24px 12px calc(var(--nav-height) + env(safe-area-inset-bottom, 0px) + 16px); padding: 20px 16px; }
+    .app-content main { padding-bottom: 0; }
+}

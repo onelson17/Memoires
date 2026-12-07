@@ -4,27 +4,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mémoires</title>
+    <script>try { if (localStorage.getItem("theme") === "light") document.documentElement.dataset.theme = "light" } catch (e) {}</script>
     <link rel="stylesheet" href="css/main.css">
     <script src="js/main.js" type="module"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Forum&family=Libre+Baskerville:ital,wght@0,400..700;1,400..700&family=Mulish:ital,wght@0,200..1000;1,200..1000&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Forum&family=Libre+Baskerville:ital,wght@0,400..700;1,400..700&family=Mulish:ital,wght@0,200..1000;1,200..1000&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 
 </head>
 <body>
-    <header class="header-nav">
-        <a href="index.html" class="logo-link">
-            <h1 class="logo">MÉMOIRES</h1>
-        </a>
+    <div class="app">
 
-        <nav class="navigation">
-            <ul>
-                <li data-id="accueil" ><a>Accueil</a></li>
-                <li data-id="memoires"><a>Mémoires</a></li>
-                <li style="display: none;" data-id="inspirations"><a>Inspirations</a></li>
-                <li data-id="parametres"><a>Paramètres</a></li>
-            </ul>
-        </nav>
 
-    </header>
+        <div class="app-body">
+        <div class="app-content">
 
     <main>
             <section id="accueil" class="accueil">
@@ -58,6 +49,10 @@
                                         <label for="resume-title">Titre du résumé</label>
                                         <input type="text" disabled id="resume-title" placeholder="Donnez un titre à votre résumé">
                                     </div>
+                                    <div class="resume-title-row">
+                                        <label for="citation">Citation</label>
+                                        <input type="text" disabled required maxlength="180" id="citation" placeholder="La phrase à retenir (obligatoire)">
+                                    </div>
                                     <button type="submit" disabled id="btn-submit">Valider</button>
                             </div>
                                    
@@ -65,19 +60,58 @@
                     </form>
                    </div>
                    <div class="task-header">
-                        <button class="task-toggle">
-                            
-                            <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <g class="chevrons">
-                                    <polyline points="7 6 12 11 17 6" stroke-opacity="0.5"></polyline>
-                                    <polyline points="7 13 12 18 17 13"></polyline>
-                                </g>
-                                <g class="checkmark">
-                                    <polyline points="20 6 9 17 4 12" stroke="#538D7B"></polyline>
-                                </g>
-                            </svg>
-
+                        <button class="task-toggle" type="button" aria-label="Ouvrir la lecture du jour" aria-expanded="false">
+                            <svg class="icon-chevrons" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 6 5 5 5-5"/><path d="m7 13 5 5 5-5"/></svg>
+                            <svg class="icon-check" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
                         </button>
+
+                        <!-- Mini-dashboard : visible seulement quand le panneau est fermé (voir _dashboard.css) -->
+                        <div class="kb-dashboard" id="kb-dashboard" aria-live="polite">
+                            <div class="kb-dash-cote kb-dash-gauche">
+                                <h4 class="kb-dash-titre">À traiter</h4>
+                                <div class="kb-dash-cases">
+                                    <button type="button" class="kb-dash-case" data-indic="urgents" data-filtre="urgents" aria-pressed="false" title="Filtrer le kanban : urgents de la semaine">
+                                        <span class="kb-dash-chiffre">0</span>
+                                        <span class="kb-dash-libelle">Urgents cette semaine</span>
+                                    </button>
+                                    <button type="button" class="kb-dash-case" data-indic="retard" data-filtre="retard" aria-pressed="false" title="Filtrer le kanban : tickets en retard">
+                                        <span class="kb-dash-chiffre">0</span>
+                                        <span class="kb-dash-libelle">En retard</span>
+                                    </button>
+                                    <p class="kb-dash-rien">Rien d'urgent ✓</p>
+                                </div>
+                            </div>
+                            <div class="kb-horloge">
+                                <time id="kb-heure"><span class="kb-unite" data-u="h">--</span><span class="kb-sep" aria-hidden="true">:</span><span class="kb-unite" data-u="m">--</span><span class="kb-sep" aria-hidden="true">:</span><span class="kb-unite" data-u="s">--</span></time>
+                                <span id="kb-date"></span>
+                                <!-- Timer de concentration (logique : js/timer.js) -->
+                                <div class="kb-timer" id="kb-timer" data-etat="idle">
+                                    <svg class="kb-timer-icone" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                                    <div class="kb-timer-reglage">
+                                        <button type="button" class="kb-timer-pas" data-pas="-5" aria-label="Moins 5 minutes">−</button>
+                                        <input type="number" id="kb-timer-minutes" min="1" max="180" value="25" aria-label="Minutes de concentration">
+                                        <span class="kb-timer-unite">min</span>
+                                        <button type="button" class="kb-timer-pas" data-pas="5" aria-label="Plus 5 minutes">+</button>
+                                    </div>
+                                    <time class="kb-timer-affichage" id="kb-timer-affichage">25:00</time>
+                                    <button type="button" class="kb-timer-lancer" id="kb-timer-lancer"></button>
+                                    <button type="button" class="kb-timer-stop" id="kb-timer-stop"></button>
+                                </div>
+                            </div>
+                            <div class="kb-dash-cote kb-dash-droite">
+                                <h4 class="kb-dash-titre">Suivi</h4>
+                                <div class="kb-dash-cases">
+                                    <button type="button" class="kb-dash-case" data-indic="traites" data-filtre="traites" aria-pressed="false" title="Voir les tickets traités ce mois">
+                                        <span class="kb-dash-chiffre">0</span>
+                                        <span class="kb-dash-libelle">Traités ce mois</span>
+                                    </button>
+                                    <button type="button" class="kb-dash-case" id="kb-agenda-btn" data-indic="agenda" aria-haspopup="dialog" title="Ouvrir l'agenda sur 3 jours">
+                                        <span class="kb-dash-chiffre">0</span>
+                                        <span class="kb-dash-libelle">À venir</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
                     
                     </div>
                 </div>
@@ -89,6 +123,7 @@
                             <div class="writtinghead">
                                 <input type="text" id="writting-title" placeholder="Titre du resumer">
                                 <input type="text" id="localisation-free" placeholder="ou écrivez vous ">
+                                <input type="text" id="citation-free" maxlength="180" required placeholder="Une citation (obligatoire)">
                             </div>
                             <div contenteditable="true" id="free-texte">
 
@@ -96,7 +131,7 @@
                             <div class="toolbar">
                                 <button type="button" data-action="bold">Gras</button>
                                 <button type="button" data-action="italic">Italique</button>
-                                <button type="button" data-action="underline">Souligner</button>
+                                 <button type="button" data-action="underline">Souligner</button>
                                 <button type="button" data-action="hiliteColor">Surligner</button>
                                 <button type="button" data-action="uppercase">MAJ</button>
                                 <button type="button" data-action="reset">Effacer</button>
@@ -106,53 +141,149 @@
                         </form>
                     </div>
                 </div>
+            <div class="goals">
+                <div class="goals-head">
+                    <div class="goals-titre">
+                        <h2>Objectifs du jour</h2>
+                        <button type="button" class="om-ouvrir" id="om-ouvrir" aria-haspopup="dialog">Objectifs du mois</button>
+                    </div>
+                    <button type="button" class="kb-new" id="kb-new">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                        Nouvelle carte
+                    </button>
+                </div>
+                <p class="kb-filtre" id="kb-filtre" hidden>
+                    <span>Filtre : <strong id="kb-filtre-texte"></strong></span>
+                    <button type="button" id="kb-filtre-reset">Tout afficher</button>
+                </p>
+                <nav class="kb-tabs" id="kb-tabs" aria-label="Colonnes"></nav>
+                <div class="kb-board" id="kb-board"></div>
+
+                <dialog id="kb-dialog">
+                    <form id="kb-form">
+                        <h2>Nouvelle carte</h2>
+                        <label for="kb-titre">Titre *</label>
+                        <input type="text" id="kb-titre" required>
+
+                        <label for="kb-description">Description</label>
+                        <textarea id="kb-description" rows="3"></textarea>
+
+                        <div class="kb-form-row">
+                            <div>
+                                <label for="kb-etiquette">Étiquette</label>
+                                <select id="kb-etiquette"></select>
+                            </div>
+                            <div>
+                                <label for="kb-priorite">Priorité</label>
+                                <select id="kb-priorite"></select>
+                            </div>
+                        </div>
+
+                        <label for="kb-echeance">Échéance (obligatoire pour un RDV)</label>
+                        <input type="datetime-local" id="kb-echeance">
+
+                        <label class="kb-case-a-cocher">
+                            <input type="checkbox" id="kb-rdv"> Étiquette RDV : rendez-vous à une heure précise
+                        </label>
+                        <div class="kb-rdv-options" id="kb-rdv-options" hidden>
+                            <div>
+                                <label for="kb-duree">Durée</label>
+                                <select id="kb-duree">
+                                    <option value="15">15 min</option>
+                                    <option value="30">30 min</option>
+                                    <option value="45">45 min</option>
+                                    <option value="60" selected>1 h</option>
+                                    <option value="90">1 h 30</option>
+                                    <option value="120">2 h</option>
+                                    <option value="180">3 h</option>
+                                </select>
+                            </div>
+                            <label class="kb-case-a-cocher">
+                                <input type="checkbox" id="kb-agenda" checked> Ajouter à l'agenda
+                            </label>
+                        </div>
+
+                        <label for="kb-soustaches">Sous-tâches (une par ligne)</label>
+                        <textarea id="kb-soustaches" rows="3"></textarea>
+
+                        <div class="kb-form-actions">
+                            <button type="submit">Ajouter</button>
+                            <button type="button" id="kb-cancel">Annuler</button>
+                        </div>
+                    </form>
+                </dialog>
+            </div>
             </section>
 
         <section id="memoires">
-            <div class="card-container">
-            
+            <div class="mg">
+                <header class="mg-entete">
+                    <h1>Mémoires</h1>
+                    <p id="mg-compte" aria-live="polite"></p>
+                </header>
+                <!-- Recherche et tri (logique : js/ecrits.js) -->
+                <div class="mg-outils" role="search">
+                    <label class="mg-recherche">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.500-3.500"/></svg>
+                        <input type="search" id="mg-q" placeholder="Rechercher un livre, un titre, un texte, un lieu…" autocomplete="off" aria-label="Rechercher dans les mémoires">
+                    </label>
+                    <div class="mg-filtres" role="group" aria-label="Type de mémoire">
+                        <button type="button" class="mg-filtre is-actif" data-type="tout" aria-pressed="true">Tout</button>
+                        <button type="button" class="mg-filtre" data-type="lecture" aria-pressed="false">Lectures</button>
+                        <button type="button" class="mg-filtre" data-type="libre" aria-pressed="false">Écrits libres</button>
+                    </div>
+                    <label class="mg-tri">
+                        <span>Trier par</span>
+                        <select id="mg-tri">
+                            <option value="recent">Plus récentes</option>
+                            <option value="ancien">Plus anciennes</option>
+                            <option value="titre-asc">Titre A → Z</option>
+                            <option value="titre-desc">Titre Z → A</option>
+                            <option value="livre">Livre</option>
+                        </select>
+                    </label>
+                </div>
+                <!-- Galerie : 4 vignettes par rangée, générée par js/ecrits.js -->
+                <div class="card-container"></div>
             </div>
         </section>
-
-        <div>
-            <h2>Objectifs du jour</h2>
-
-        </div>
 
 
 
         <section id="parametres">
-            <div class="dashboard">
-                <div class="dashboard-item">
-                    <img src="assets/icons/notebook-text.svg" alt="Pages lues">
-                    <p class="dashboard-label">Pages lues</p>
-                    <p data-stat="pages" class="dashboard-value">0</p>
-                </div>
+            <div class="pm">
+                <header class="pm-header">
+                    <h1>Paramètres</h1>
+                    <p>Vos statistiques de lecture, votre bibliothèque et vos données.</p>
+                </header>
 
-                <div class="dashboard-item">
-                    <img src="assets/icons/library-big.svg" alt="Livres terminés">
-                    <p class="dashboard-label">Livres terminés</p>
-                    <p data-stat="livres" class="dashboard-value">0</p>
+                <div class="pm-stats" aria-label="Statistiques">
+                    <article class="pm-stat">
+                        <span class="pm-stat-icone"><svg class="pm-ico" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6c3-1.3 6.6-1 9 1v12c-2.4-2-6-2.300-9-1zM21 6c-3-1.3-6.600-1-9 1v12c2.400-2 6-2.300 9-1z" fill="currentColor" fill-opacity=".2" stroke="none"/><path d="M3 6c3-1.3 6.6-1 9 1v12c-2.4-2-6-2.3-9-1z"/><path d="M21 6c-3-1.3-6.6-1-9 1v12c2.4-2 6-2.3 9-1z"/></svg></span>
+                        <p class="pm-stat-valeur" data-stat="pages">0</p>
+                        <p class="pm-stat-label">Pages lues</p>
+                    </article>
+                    <article class="pm-stat">
+                        <span class="pm-stat-icone"><svg class="pm-ico" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3h11A1.5 1.5 0 0 1 19 4.5v13A1.5 1.5 0 0 1 17.5 19H7a2 2 0 0 0-2 2V4.5A1.5 1.5 0 0 1 6.5 3z" fill="currentColor" fill-opacity=".2" stroke="none"/><path d="M6.5 3h11A1.5 1.5 0 0 1 19 4.5v13A1.5 1.5 0 0 1 17.5 19H7a2 2 0 0 0-2 2V4.5A1.5 1.5 0 0 1 6.5 3z"/><path d="M5 21h12.500"/><path d="m9 10.500 2 2 4-4"/></svg></span>
+                        <p class="pm-stat-valeur" data-stat="livres">0</p>
+                        <p class="pm-stat-label">Livres terminés</p>
+                    </article>
+                    <article class="pm-stat">
+                        <span class="pm-stat-icone"><svg class="pm-ico" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.200-4.600L16.300 4.300a2 2 0 0 1 2.800 0l.600.600a2 2 0 0 1 0 2.800L8.600 18.800z" fill="currentColor" fill-opacity=".2" stroke="none"/><path d="M4 20l1.200-4.600L16.300 4.300a2 2 0 0 1 2.800 0l.600.600a2 2 0 0 1 0 2.800L8.600 18.800z"/><path d="m14.500 6.200 3.300 3.300"/><path d="M13 20.500h7.500"/></svg></span>
+                        <p class="pm-stat-valeur" data-stat="pensee">0</p>
+                        <p class="pm-stat-label">Pensées écrites</p>
+                    </article>
+                    <article class="pm-stat">
+                        <span class="pm-stat-icone"><svg class="pm-ico" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity=".2" stroke="none"/><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.500"/><path d="M12 9.800v4.400M10.300 12h3.400"/></svg></span>
+                        <p class="pm-stat-valeur" data-stat="jetons">0</p>
+                        <p class="pm-stat-label">Jetons collectés</p>
+                    </article>
+                    <article class="pm-stat">
+                        <span class="pm-stat-icone"><svg class="pm-ico" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.500 3.500h9v5.500a4.500 4.500 0 0 1-9 0z" fill="currentColor" fill-opacity=".2" stroke="none"/><path d="M7.500 3.500h9v5.500a4.500 4.500 0 0 1-9 0z"/><path d="M7.500 5.500H4.500v1.500A3 3 0 0 0 7.800 10"/><path d="M16.500 5.500h3v1.500A3 3 0 0 1 16.200 10"/><path d="M12 13.500v3.500"/><path d="M8.500 20.500h7"/><path d="M9.500 17h5v3.500h-5z"/></svg></span>
+                        <p class="pm-stat-valeur" data-stat="trophee">0</p>
+                        <p class="pm-stat-label">Trophées collectés</p>
+                    </article>
                 </div>
-
-                <div class="dashboard-item">
-                    <img src="assets/icons/brain.svg" alt="Pensées écrites">
-                    <p class="dashboard-label">Pensées écrites</p>
-                    <p data-stat="pensee" class="dashboard-value">0</p>
-                </div>
-                <div class="dashboard-item">
-                    <img src="assets/icons/circle-star.svg" alt="Jetons collectées">
-                    <p class="dashboard-label">Jetons collectés</p>
-                    <p data-stat="jetons" class="dashboard-value">0</p>
-                </div>
-
-                <div class="dashboard-item">
-                    <img src="assets/icons/trophy.svg" alt="Trophés collectés">
-                    <p class="dashboard-label">Trophées collectés</p>
-                    <p data-stat="trophee" class="dashboard-value">0</p>
-                </div>
-
-            </div>
 
             <div class="objectifs" style="display: none;">
                 <h2>Objectifs</h2>
@@ -190,53 +321,213 @@
                 </div>
             </div>
 
-            <div class="settings">
-                <h2>Paramètres</h2>
-                <div class="setting-item">
-                    <p>Ajoutez un livre à votre liste de lecture</p>
-                    <button id="add-book">Ajouter</button>
-                </div>
-                <div class="setting-item">
-                    <p>Retirez un livre de votre liste de lecture</p>
-                    <button>Retirer</button>
-                </div>
-                <div class="book-list">
-                    
-                </div>
-                
-                <div class="setting-item">
-                    <p>Exporter votre mémoire</p>
-                    <button>Exporter</button>
-                </div>
-                <div class="setting-item">
-                    <p>Choisissez l'apparence de votre interface</p>
-                    <button>Mode clair / Mode sombre</button>
+                <!-- Suivi des objectifs (logique : js/suivi.js) -->
+                <div class="sv-grille">
+                    <div class="pm-card">
+                        <h2 class="pm-card-titre">Objectifs quotidiens</h2>
+                        <div class="sv-corps" id="sv-jour"></div>
+                    </div>
+                    <div class="pm-card">
+                        <h2 class="pm-card-titre">Objectifs mensuels</h2>
+                        <div class="sv-corps" id="sv-mois"></div>
+                    </div>
                 </div>
 
+                <div class="pm-card">
+                    <h2 class="pm-card-titre">Bibliothèque</h2>
+                    <div class="pm-row">
+                        <span class="pm-row-icone"><svg class="pm-ico" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3h11A1.5 1.5 0 0 1 19 4.5v13A1.5 1.5 0 0 1 17.5 19H7a2 2 0 0 0-2 2V4.5A1.5 1.5 0 0 1 6.5 3z" fill="currentColor" fill-opacity=".2" stroke="none"/><path d="M6.5 3h11A1.5 1.5 0 0 1 19 4.5v13A1.5 1.5 0 0 1 17.5 19H7a2 2 0 0 0-2 2V4.5A1.5 1.5 0 0 1 6.5 3z"/><path d="M12 7.500v6M9 10.500h6"/></svg></span>
+                        <div class="pm-row-texte">
+                            <p class="pm-row-titre">Ajouter un livre</p>
+                            <p class="pm-row-desc">Ajoutez un livre à votre liste de lecture.</p>
+                        </div>
+                        <button type="button" class="pm-btn pm-btn-tonal" id="add-book">Ajouter</button>
+                    </div>
+                    <ul class="book-list pm-livres" aria-label="Vos livres"></ul>
+                </div>
+
+                <div class="pm-card">
+                    <h2 class="pm-card-titre">Données</h2>
+                    <div class="pm-row">
+                        <span class="pm-row-icone"><svg class="pm-ico" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15h16v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" fill="currentColor" fill-opacity=".2" stroke="none"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/><path d="M12 3.500v11"/><path d="m7.500 10.500 4.500 4.500 4.500-4.500"/></svg></span>
+                        <div class="pm-row-texte">
+                            <p class="pm-row-titre">Exporter votre mémoire</p>
+                            <p class="pm-row-desc">Télécharge vos livres, écrits, objectifs et jetons dans un fichier JSON.</p>
+                        </div>
+                        <button type="button" class="pm-btn pm-btn-tonal" id="export-data">Exporter</button>
+                    </div>
+                </div>
+
+                <div class="pm-card">
+                    <h2 class="pm-card-titre">Apparence</h2>
+                    <div class="pm-row">
+                        <span class="pm-row-icone"><svg class="pm-ico" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.500A8 8 0 1 1 9.500 4a6.500 6.500 0 0 0 10.500 10.500z" fill="currentColor" fill-opacity=".2" stroke="none"/><path d="M20 14.500A8 8 0 1 1 9.500 4a6.500 6.500 0 0 0 10.500 10.500z"/><path d="M17 3.500v3M15.500 5h3"/></svg></span>
+                        <div class="pm-row-texte">
+                            <p class="pm-row-titre">Mode sombre</p>
+                            <p class="pm-row-desc">Fond sombre noir-bleuté. Désactivé : apparence de jour (fond gris clair, bleu marine, rouge).</p>
+                        </div>
+                        <button type="button" class="pm-switch" role="switch" aria-checked="false" aria-label="Mode sombre" id="theme-switch"></button>
+                    </div>
+                </div>
             </div>
         </section>
     </main>
+
+            <!-- Footer : les 3 objectifs majeurs du mois (logique : js/objectifsMois.js) -->
+            <footer class="om">
+                <div class="om-tete">
+                    <h2>Objectifs majeurs du mois</h2>
+                    <p><span id="om-mois"></span> · <span id="om-compte"></span></p>
+                </div>
+                <ol class="om-liste" id="om-liste">
+                    <li class="om-item">
+                        <span class="om-numero" aria-hidden="true">1</span>
+                        <input type="text" class="om-texte" maxlength="90" placeholder="Définir un objectif majeur" aria-label="Objectif majeur 1">
+                        <input type="checkbox" class="om-case" aria-label="Objectif 1 atteint">
+                    </li>
+                    <li class="om-item">
+                        <span class="om-numero" aria-hidden="true">2</span>
+                        <input type="text" class="om-texte" maxlength="90" placeholder="Définir un objectif majeur" aria-label="Objectif majeur 2">
+                        <input type="checkbox" class="om-case" aria-label="Objectif 2 atteint">
+                    </li>
+                    <li class="om-item">
+                        <span class="om-numero" aria-hidden="true">3</span>
+                        <input type="text" class="om-texte" maxlength="90" placeholder="Définir un objectif majeur" aria-label="Objectif majeur 3">
+                        <input type="checkbox" class="om-case" aria-label="Objectif 3 atteint">
+                    </li>
+                </ol>
+            </footer>
+
+        </div>
+        <aside class="sidebar is-collapsed" id="sidebar" aria-label="Menu latéral">
+            <nav class="navigation" aria-label="Navigation principale">
+                <span class="nav-hover" aria-hidden="true"></span>
+                <span class="nav-indicator" aria-hidden="true"></span>
+                <ul>
+                    <li data-id="accueil" title="Accueil"><a><svg class="nav-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="nav-label">Accueil</span></a></li>
+                    <li data-id="memoires" title="Mémoires"><a><svg class="nav-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg><span class="nav-label">Mémoires</span></a></li>
+                    <li style="display: none;" data-id="inspirations" title="Inspirations"><a><svg class="nav-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg><span class="nav-label">Inspirations</span></a></li>
+                    <li data-id="parametres" title="Paramètres"><a><svg class="nav-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg><span class="nav-label">Paramètres</span></a></li>
+                </ul>
+            </nav>
+        </aside>
+        </div>
+    </div>
+
     
-    <dialog id="modal-livre">
-        <h2>Ajouter un livre</h2>
+    <dialog id="modal-livre" class="pm-dialog" aria-labelledby="modal-livre-titre">
         <form id="modal-form">
+            <h2 id="modal-livre-titre">Ajouter un livre</h2>
 
-            <label for="titre">Titre du livre</label>
-            <input type="text" id="titre">
+            <div class="pm-field">
+                <input type="text" id="titre" placeholder=" " required autocomplete="off">
+                <label for="titre">Titre du livre</label>
+            </div>
+            <div class="pm-field">
+                <input type="text" id="auteur" placeholder=" " autocomplete="off">
+                <label for="auteur">Auteur</label>
+            </div>
+            <div class="pm-field">
+                <input type="number" id="pages" placeholder=" " min="1" required>
+                <label for="pages">Nombre de pages</label>
+            </div>
 
-            <label for="auteur">Auteur</label>
-            <input type="text" id="auteur">
-
-            <label for="pages">Nombre de pages</label>
-            <input type="number" id="pages">
-
-            <div>
-                <button type="submit">Valider</button>
-                <button type="button" id="cancel">Annuler</button>
+            <div class="pm-dialog-actions">
+                <button type="button" class="pm-btn pm-btn-texte" id="cancel">Annuler</button>
+                <button type="submit" class="pm-btn pm-btn-plein">Ajouter</button>
             </div>
         </form>
     </dialog>
+
+    <dialog id="ag-dialog" class="ag" aria-labelledby="ag-titre">
+        <header class="ag-header">
+            <h2 id="ag-titre">Agenda</h2>
+            <button type="button" class="ag-btn ag-btn-contour" id="ag-aujourdhui">Aujourd'hui</button>
+            <button type="button" class="ag-btn ag-btn-icone" id="ag-prec" aria-label="Jour précédent">‹</button>
+            <button type="button" class="ag-btn ag-btn-icone" id="ag-suiv" aria-label="Jour suivant">›</button>
+            <p class="ag-plage" id="ag-plage" aria-live="polite"></p>
+            <button type="button" class="ag-btn ag-btn-contour" id="ag-horaires-btn" aria-expanded="false">Horaires de travail</button>
+            <button type="button" class="ag-btn ag-btn-icone" id="ag-fermer" aria-label="Fermer l'agenda">×</button>
+        </header>
+        <div class="ag-corps" id="ag-corps"></div>
+        <form class="ag-horaires" id="ag-horaires" hidden>
+            <p>Cochez les jours travaillés et indiquez vos plages. Dans l'agenda : rouge = travail, vert = libre.</p>
+            <div id="ag-horaires-lignes"></div>
+            <div class="ag-horaires-actions">
+                <button type="button" class="ag-btn ag-btn-contour" id="ag-horaires-annuler">Annuler</button>
+                <button type="submit">Enregistrer</button>
+            </div>
+        </form>
+    </dialog>
+
     
+    <!-- Détail d'une mémoire (style Instagram : visuel à gauche, texte à droite) -->
+    <dialog id="modal-carte" class="mg-dialog" aria-labelledby="mg-detail-titre">
+        <button type="button" class="mg-nav mg-nav-prec" id="mg-prec" aria-label="Mémoire précédente">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <button type="button" class="mg-nav mg-nav-suiv" id="mg-suiv" aria-label="Mémoire suivante">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+        <article class="mg-detail">
+            <div class="mg-visuel" id="mg-visuel">
+                <span class="mg-visuel-source" id="mg-visuel-source"></span>
+                <h2 class="mg-visuel-titre" id="mg-detail-titre"></h2>
+            </div>
+            <div class="mg-infos">
+                <header class="mg-infos-tete">
+                    <span class="mg-avatar" id="mg-avatar" aria-hidden="true"></span>
+                    <div class="mg-infos-qui">
+                        <p class="mg-source" id="mg-source"></p>
+                        <p class="mg-lieu" id="mg-lieu"></p>
+                    </div>
+                    <button type="button" class="mg-fermer" id="mg-fermer" aria-label="Fermer">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+                    </button>
+                </header>
+                <div class="mg-corps">
+                    <blockquote class="mg-detail-citation" id="mg-citation" hidden></blockquote>
+                    <p class="mg-pages" id="mg-pages" hidden></p>
+                    <p class="mg-texte" id="mg-texte"></p>
+                </div>
+                <footer class="mg-pied">
+                    <div class="mg-actions">
+                        <button type="button" class="mg-action" data-action="partager">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg>
+                            Partager
+                        </button>
+                        <button type="button" class="mg-action mg-action-danger" data-action="supprimer">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M5.500 7l1 12.500a2 2 0 0 0 2 1.500h7a2 2 0 0 0 2-1.500L18.500 7"/><path d="M9 7V4.500A1.500 1.500 0 0 1 10.500 3h3A1.500 1.500 0 0 1 15 4.500V7"/></svg>
+                            Supprimer
+                        </button>
+                    </div>
+                    <time class="mg-date" id="mg-date"></time>
+                </footer>
+            </div>
+        </article>
+    </dialog>
+
+    <!-- Définition des 3 objectifs majeurs du mois, un par un (logique : js/objectifsMois.js) -->
+    <dialog id="om-dialog" class="om-dialog" aria-labelledby="om-dialog-titre">
+        <h2 id="om-dialog-titre">Objectifs du mois</h2>
+        <form class="om-ligne" data-rang="0">
+            <label for="om-champ-0">Objectif 1</label>
+            <input type="text" id="om-champ-0" maxlength="90" autocomplete="off" placeholder="Définir un objectif majeur">
+            <button type="submit">Définir</button>
+        </form>
+        <form class="om-ligne" data-rang="1">
+            <label for="om-champ-1">Objectif 2</label>
+            <input type="text" id="om-champ-1" maxlength="90" autocomplete="off" placeholder="Définir un objectif majeur">
+            <button type="submit">Définir</button>
+        </form>
+        <form class="om-ligne" data-rang="2">
+            <label for="om-champ-2">Objectif 3</label>
+            <input type="text" id="om-champ-2" maxlength="90" autocomplete="off" placeholder="Définir un objectif majeur">
+            <button type="submit">Définir</button>
+        </form>
+        <button type="button" class="om-fermer" id="om-fermer">Fermer</button>
+    </dialog>
+
     <dialog id="modal-confirm">
         <p>Êtes-vous sûr de vouloir supprimer cet écrit ?</p>
         <button id="delete-confirm">Confirmer</button>
